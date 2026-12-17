@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>WonderTales – Audio Stories for Kids</title>
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link
+      href="https://googleapis.com"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/languages.css" />
+    <script src="https://tailwindcss.com"></script>
+    <style>
+      header,
+      .hero,
+      footer,
+      #v-explore,
+      #v-story,
+      #v-player,
+      #v-plans {
+        display: none !important;
+      }
+      #v-home {
+        display: block !important;
+      }
+    </style>
+  </head>
+
+  <body class="bg-slate-100 text-slate-800">
+    <header hidden>
+      <a class="logo" href="#home" id="logo"></a>
+      <nav aria-label="Main">
+        <a href="#home" data-v="home">Home</a>
+        <a href="#explore" data-v="explore">Explore stories</a>
+        <a href="#plans" data-v="plans">Plans</a>
+      </nav>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="km">ខ្មែរ</option>
+        <option value="zh">中文</option>
+      </select>
+      <button class="btn ghost" id="theme" aria-pressed="false">☾ Dark</button>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6 sm:p-10">
+      <section class="view" id="v-home">
+        <div class="hero" hidden>
+          <div>
+            <p class="kick" id="kick"></p>
+            <h1 id="h1"></h1>
+            <p id="hp"></p>
+            <div class="row">
+              <a class="btn" href="#explore">Explore stories</a>
+              <a class="btn ghost" href="#plans">See plans</a>
+            </div>
+          </div>
+          <div class="hero-art">
+            <img id="heroimg" alt="Illustrated fox under a bright moon" />
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-bold mb-4">Find a story for every moment</h2>
+        <div class="chips flex flex-wrap gap-3 mb-10" id="homechips"></div>
+
+        <h2 id="story-heading" class="text-2xl font-bold mb-6">Popular stories</h2>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"
+          id="popular"
+        ></div>
+
+        <div
+          class="band bg-indigo-600 text-white p-8 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6"
+        >
+          <div>
+            <h2 class="text-2xl font-bold mb-2">A plan for every family</h2>
+            <p>Unlimited stories from $4.99 a month. Cancel anytime.</p>
+          </div>
+          <a
+            class="btn bg-white text-indigo-700 px-6 py-3 rounded-full shrink-0"
+            href="#home"
+            onclick="return false;"
+          >
+            Choose your plan
+          </a>
+        </div>
+      </section>
+
+      <section class="view" id="v-explore" hidden>
+        <input type="search" id="q" /><div id="cats"></div><div id="ages"></div><div id="results"></div><p id="none" hidden></p>
+      </section>
+      <section class="view" id="v-story" hidden>
+        <img id="simg" alt="" /><p id="sg"></p><h1 id="st"></h1><p id="sd"></p><p id="sm"></p>
+        <a id="playbtn"></a><button id="fav"></button><button id="share"></button><p id="msg"></p>
+      </section>
+      <section class="view" id="v-player" hidden>
+        <img id="pimg" alt="" /><h2 id="pt"></h2><p id="pnote"></p><input id="seek" type="range" />
+        <span id="cur"></span><span id="dur"></span><button id="b15"></button><button id="pp"></button>
+        <button id="f15"></button><button id="spd"></button><button id="slp"></button><a id="next"></a><audio id="aud"></audio>
+      </section>
+      <section class="view" id="v-plans" hidden><p id="subm"></p></section>
+    </main>
+
+    <footer hidden><span id="fl"></span><a href="#plans">Plans</a></footer>
+
+    <script src="../js/data/stories.js"></script>
+    <script src="../js/data/translations.js"></script>
+    <script src="../js/core/i18n.js"></script>
+    <script src="../js/core/app.js"></script>
+    <script src="../js/features/theme.js"></script>
+    <script src="../js/features/explore.js"></script>
+    <script src="../js/features/story.js"></script>
+    <script src="../js/features/plans.js"></script>
+    <script src="../js/features/player.js"></script>
+    <script src="../js/core/router.js"></script>
+    <script src="../js/main.js"></script>
+
+    <script>
+      window.addEventListener("load", () => {
+        const homeChips = document.getElementById("homechips");
+        const popularGrid = document.getElementById("popular");
+        const heading = document.getElementById("story-heading");
+
+        const styleCardsAndImages = () => {
+          document.querySelectorAll("#popular .card").forEach((card) => {
+            card.classList.add("bg-white", "text-slate-800", "rounded-2xl", "shadow-sm");
+          });
+
+          document.querySelectorAll("#popular .card p").forEach((p) => {
+            p.classList.add("p-6");
+          });
+
+          document.querySelectorAll("#popular img").forEach((img) => {
+            img.classList.add("rounded-xl");
+            const src = img.getAttribute("src");
+            if (src && !src.startsWith("../") && !src.startsWith("http")) {
+              img.setAttribute("src", "../" + src);
+            }
+          });
+        };
+
+        styleCardsAndImages();
+        new MutationObserver(styleCardsAndImages).observe(popularGrid, { childList: true, subtree: true });
+
+        if (homeChips && popularGrid) {
+          const allBtn = document.createElement("button");
+          allBtn.className = "chip active";
+          allBtn.textContent = "All";
+          homeChips.prepend(allBtn);
+
+          homeChips.addEventListener("click", (e) => {
+            const btn = e.target.closest("button, a");
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            homeChips.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+            btn.classList.add("active");
+
+            const catText = btn.textContent.replace(/^[^\w]+/, "").trim().toLowerCase();
+            heading.textContent = catText === "all" ? "Popular stories" : btn.textContent.trim() + " stories";
+
+            popularGrid.querySelectorAll(".card").forEach((card) => {
+              const cardText = card.textContent.toLowerCase();
+              card.style.display = (catText === "all" || cardText.includes(catText)) ? "" : "none";
+            });
+          }, true);
+
+          popularGrid.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }, true);
+        }
+      });
+    </script>
+  </body>
+</html>
